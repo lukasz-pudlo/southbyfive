@@ -143,6 +143,24 @@ def test_the_results_table_can_be_scrolled_from_the_keyboard(client, race):
     assert 'aria-label="King&#x27;s Park race results"' in html
 
 
+def test_the_column_titles_stay_in_view(client, race):
+    """The titles sit in a strip of their own (DataTables scrollX) that the
+    stylesheet pins to the top of the window, and focus stops below it."""
+    calls = {
+        "race-results": "sx5PinTableHead(table);",
+        "classification-results": "sx5PinTableHead(classificationTable);",
+    }
+    for tab, call in calls.items():
+        html = page(client, race.get_absolute_url() + "?tab=" + tab)
+        assert '"scrollX": true' in html
+        assert call in html
+        assert "js/main.js" in html
+    strip = re.search(r"\.dataTables_scrollHead\s*{([^}]*)}", CSS).group(1)
+    assert "position: sticky" in strip
+    assert "background: var(--sx5-cream)" in strip
+    assert "scroll-padding-top: var(--sx5-pinned" in CSS
+
+
 def test_no_link_opens_a_new_tab_unannounced(client, race):
     for url in (race.get_absolute_url(), reverse("info:contact"), reverse("info:developer")):
         assert 'target="_blank"' not in page(client, url)

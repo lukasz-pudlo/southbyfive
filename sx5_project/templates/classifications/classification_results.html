@@ -77,6 +77,7 @@
             "order": [[2, 'asc']], // Set the default sorting to the 3rd column (index 2)
             "pageLength": -1,
             "dom": "frt",
+            "scrollX": true, // the column titles get a strip of their own, pinned by sx5PinTableHead
             "language": { "search": "Search runners or clubs" },
             "initComplete": function() {
                 $(this.api().table().container()).find('.dataTables_filter').appendTo('#classificationToolbar');
@@ -96,6 +97,13 @@
                 "targets": [5]
             }]
         });
+        sx5PinTableHead(classificationTable);
+
+        // The titles on show live in the pinned strip, not in #classificationTable,
+        // so they are reached through DataTables.
+        function headerCells() {
+            return $(classificationTable.columns().header());
+        }
 
         function filterByGenderClassification(genderPrefix) {
             isFilterActive = true;
@@ -112,7 +120,7 @@
 
         function setColumnName(gender) {
             var columnName = gender ? gender + " Position" : "Overall Position";
-            $('#classificationTable th').eq(2).text(columnName);
+            $(classificationTable.column(2).header()).text(columnName);
             // DataTables names each header for screen readers from its own copy of the title.
             classificationTable.settings()[0].aoColumns[2].sTitle = columnName;
         }
@@ -139,14 +147,14 @@
 
             // Directly modify the inline style of the headers
             if (enable) {
-                $('#classificationTable th').css('background-image', ''); // Reset to default
+                headerCells().css('background-image', ''); // Reset to default
             } else {
-                $('#classificationTable th').css('background-image', 'none'); // Remove sorting arrows
+                headerCells().css('background-image', 'none'); // Remove sorting arrows
             }
 
 
             // With sorting off the headers do nothing, so take them out of the tab order.
-            if (!enable) { $('#classificationTable thead th').removeAttr('tabindex'); }
+            if (!enable) { headerCells().removeAttr('tabindex'); }
 
             // Redraw table to apply the updated settings
             classificationTable.draw();
