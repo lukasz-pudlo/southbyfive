@@ -757,8 +757,39 @@ table.dataTable thead .sorting_desc {
 
 /* A wide table scrolls sideways inside its wrapper, which takes focus so the
    arrow keys can scroll it. Its ring sits inside, where the wrapper can't clip it. */
-.table-responsive:focus-visible {
+.table-responsive:focus-visible,
+.dataTables_scrollBody:focus-visible {
   outline-offset: -3px;
+}
+
+/* Column titles stay in view. DataTables (scrollX) holds them in a strip of
+   their own above the body, and the strip sticks to the top of the window
+   while the rows pass under it. Cream and solid, so the row tints don't show
+   through; the black rule under the titles is the edge. */
+.dataTables_scrollHead {
+  position: sticky !important; /* DataTables sets position inline */
+  top: 0;
+  z-index: 2;
+  background: var(--sx5-cream);
+}
+
+/* The body scrolls sideways only. DataTables rules it off in dark grey and
+   lets it scroll up and down by a stray pixel. */
+.dataTables_wrapper.no-footer .dataTables_scrollBody {
+  border-bottom: 0;
+  overflow-y: hidden !important;
+}
+
+/* Keyboard focus and in-page links land below the pinned titles; main.js
+   measures how tall they are. */
+html {
+  scroll-padding-top: var(--sx5-pinned, 0px);
+}
+
+@media print {
+  .dataTables_scrollHead {
+    position: static !important;
+  }
 }
 
 .dataTables_wrapper {

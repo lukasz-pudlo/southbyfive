@@ -77,6 +77,7 @@
             "info": false,
             "pageLength": -1,
             "dom": "frt",
+            "scrollX": true, // the column titles get a strip of their own, pinned by sx5PinTableHead
             "language": { "search": "Search runners or clubs" },
             "order": [[2, 'asc']], // Default sort: General Position
             "columnDefs": [{
@@ -87,6 +88,7 @@
                 $(this.api().table().container()).find('.dataTables_filter').appendTo('#resultsToolbar');
             }
         });
+        sx5PinTableHead(table);
 
         // Say how many runners the search and filters leave, for people who can't see the table change.
         var COUNT_MS = 400; // wait for a pause in typing
